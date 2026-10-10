@@ -13,13 +13,13 @@ Turn algorithm requirements into decisions supported by evidence and a developme
 - Standard: new algorithm requirement; cover research, feasibility, architecture, phases and evaluation.
 - Deep: requested source audit or high-cost technical uncertainty; trace critical paths and reproduce representative behavior when available tools, data and authorization permit it.
 
-Honor the requested depth. Record the inputs, expected outputs, deployment constraints, latency/throughput budget, data availability and failure costs. Ask only about missing facts that materially change the recommendation; mark other assumptions and proceed. Separate achievable first-phase requirements from later capabilities.
+Honor explicit depth; otherwise default to Standard, use Quick for a bounded comparison and Deep for a requested source audit or critical technical uncertainty. Deep increases evidence depth, not execution authority. Record the inputs, expected outputs, deployment constraints, latency/throughput budget, data availability and failure costs. Ask only about missing facts that materially change the recommendation; mark other assumptions and proceed. Separate achievable first-phase requirements from later capabilities.
 
 ## Research before choosing
 
 Read [GitHub research](references/github-research.md) when examining candidates. Inspect primary sources and actual source paths rather than treating README claims or popularity as proof. Record retrieval date, revision, licensing and the evidence level for each material claim. If source access fails, label the candidate unverified and explain how that limits the choice.
 
-Compare candidates on the user's constraints, integration cost and unresolved risks. Give a preferred approach, a viable fallback and the experiment that would reverse the decision. Do not claim performance on the user's domain from published benchmarks alone.
+Compare candidates on the user's constraints, integration cost and unresolved risks. Give a preferred approach and the experiment that could reverse the decision; include a fallback only when a viable alternative exists. End research when the evidence supports the requested decision and remaining uncertainties have explicit consequences or validation steps. Continue only to resolve a gap that could change the choice; if access prevents that, report the limit rather than repeating unsuccessful searches. Do not claim performance on the user's domain from published benchmarks alone.
 
 ## Prove feasibility and design the system
 
