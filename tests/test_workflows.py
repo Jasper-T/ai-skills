@@ -30,6 +30,7 @@ class Workflows(unittest.TestCase):
         self.bin.mkdir()
         (self.bin / 'bash').symlink_to(shutil.which(BASH) or BASH)
         self.env['PATH'] = str(self.bin) + os.pathsep + self.env['PATH']
+        self.skill_count = len(list((self.repo / 'skills').glob('*/SKILL.md')))
 
     def run_cmd(self, *args, cwd=None, ok=True):
         result = subprocess.run(args, cwd=cwd or self.repo, env=self.env,
@@ -57,19 +58,19 @@ class Workflows(unittest.TestCase):
     def test_backup_idempotence_and_failure(self):
         target = self.base / 'client skills'
         self.install(target)
-        self.assertIn('0 installed, 3 already current', self.install(target))
+        self.assertIn(f'0 installed, {self.skill_count} already current', self.install(target))
         for _ in range(2):
             self.install(target, '--copy', '--force')
         backup = self.base / '.client skills.backups'
-        self.assertEqual(len(list(backup.glob('*/original'))), 6)
-        self.assertEqual(len(list(target.iterdir())), 3)
+        self.assertEqual(len(list(backup.glob('*/original'))), 2 * self.skill_count)
+        self.assertEqual(len(list(target.iterdir())), self.skill_count)
         fake = self.bin / 'cp'
         fake.write_text('#!/bin/sh\nexit 73\n')
         fake.chmod(0o755)
         output = self.install(target, '--copy', '--force', ok=False)
         self.assertIn('Original content preserved at:', output)
         self.assertIn('0 installed', output)
-        self.assertEqual(len(list(backup.glob('*/original'))), 7)
+        self.assertEqual(len(list(backup.glob('*/original'))), 2 * self.skill_count + 1)
 
     def test_help_and_arguments_do_not_call_git(self):
         marker = self.base / 'called'

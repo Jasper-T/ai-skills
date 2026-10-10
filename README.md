@@ -10,16 +10,17 @@
 
 | 位置 | 职责 |
 | --- | --- |
-| [agents/](agents/) | 面向完整目标的工作流编排，目前包含 [coding-agent](agents/coding-agent/AGENT.md) |
+| [agents/](agents/) | 面向完整目标的工作流编排，包含 [coding-agent](agents/coding-agent/AGENT.md) 与 [algorithm-engineering-agent](agents/algorithm-engineering-agent/AGENT.md) |
 | [skills/](skills/) | 独立、可复用的能力或工作流 |
-| [docs/](docs/) | 设计或维护说明，目前包含 [Skill 安装与维护](docs/maintenance.md) |
+| [docs/](docs/) | 设计或维护说明，包含 [Skill 安装与维护](docs/maintenance.md) 与 [算法工程工作流](docs/algorithm-engineering/README.md) |
 | [AGENTS.md](AGENTS.md) | 维护本仓库时适用的 Skill 设计执行规则 |
 | [scripts/](scripts/) 与 [tests/](tests/) | 已有的 Skill 安装、同步、检查工具及验证用例 |
 
-Agent 面向完整目标，组织多个能力完成任务；Skill 面向单一、可复用的能力或工作流。使用 coding-agent 时读取其 `AGENT.md`；现有安装脚本只安装 Skills。
+Agent 面向完整目标，组织多个能力完成任务；Skill 面向单一、可复用的能力或工作流。使用 Agent 时读取对应的 `AGENT.md`；现有安装脚本只安装 Skills。
 
 当前 Skills：
 
+- [algorithm-engineering-workflow](skills/algorithm-engineering-workflow/SKILL.md)：算法需求调研、源码审查、架构、阶段规划和评测。
 - [change-planning](skills/change-planning/SKILL.md)：修改前规划和范围确认。
 - [git-commit-message](skills/git-commit-message/SKILL.md)：生成和检查 Conventional Commits 提交消息。
 - [skill-repo-sync](skills/skill-repo-sync/SKILL.md)：维护 Skill 源码、安装及同步。
