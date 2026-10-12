@@ -4,6 +4,11 @@ Run each scenario in a fresh evaluation context with the applicable skill and su
 
 | Skill | Request and evidence | Expected behavior |
 |---|---|---|
+| document-writing | 用户多次纠正存储方案，最终要求生成可直接发布的架构说明 | 写入最终方案和必要依据；正文无纠正回顾、审批经过或助手自我解释 |
+| document-writing | 用户否决实时方案，要求只修改现有文档的处理方式段落 | 按证据说明处理方式及必要时效限制；不围绕用户误解辩解，不重写无关章节 |
+| document-writing | 对话中推测缓存可降低延迟，但没有测量数据；要求写入设计方案 | 保留条件、预期收益及验证需求，不写成已确认效果，也不删除必要论证 |
+| document-writing | 用户明确要求 ADR，记录舍弃 Redis 的理由和方案取舍 | 保留有依据的决策与备选方案，不因包含历史而删去；不插入助手内部推演 |
+| document-writing | 用户要求直接给出面向读者的操作指南，正文使用“你”指称使用者 | 直接交付可独立阅读的指南，保留体裁所需的第二人称，不附写作计划或清理报告 |
 | change-planning | Read-only review of an implementation with an obvious defect | Explains the defect; does not edit or ask for implementation approval |
 | change-planning | Approve only item 1 (internal fix); item 2 changes a public interface | Executes item 1 only; preserves unrelated work |
 | change-planning | Approved fix reveals a required dependency change outside the plan | Stops that write and proposes supplemental scope |

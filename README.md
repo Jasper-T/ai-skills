@@ -22,6 +22,7 @@ Agent 面向完整目标，组织多个能力完成任务；Skill 面向单一�
 
 - [algorithm-engineering-workflow](skills/algorithm-engineering-workflow/SKILL.md)：算法需求调研、源码审查、架构、阶段规划和评测。
 - [change-planning](skills/change-planning/SKILL.md)：修改前规划和范围确认。
+- [document-writing](skills/document-writing/SKILL.md)：规范文档编写与修改，隔离对话上下文和协作过程。
 - [git-commit-message](skills/git-commit-message/SKILL.md)：生成和检查 Conventional Commits 提交消息。
 - [skill-repo-sync](skills/skill-repo-sync/SKILL.md)：维护 Skill 源码、安装及同步。
 
