@@ -60,7 +60,7 @@ For medium or large projects, prefer a scope when the repository has recognizabl
 - Keep the subject concise and specific.
 - Prefer an action expression such as `add`, `fix`, `remove`, `prevent`, `rename`, or `support`.
 - Describe the result or behavior, not the editing activity.
-- Avoid low-information subjects such as `update`, `fix bug`, `changes`, or `修改代码`.
+- Avoid low-information subjects such as `update`, `fix bug`, `changes`, or `modify code`.
 - Do not combine unrelated work with wording such as `fix bugs and add feature`.
 
 If the provided changes contain multiple independent concerns, recommend splitting them into separate commits and propose one message per commit. Do not conceal unrelated changes inside one broad message.
@@ -108,7 +108,7 @@ When evidence about the change is insufficient to write a truthful, specific sub
 When the user asks to create one or more commits, resolve the effective `user.name` and `user.email` in the current repository once per turn. Check `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT` in that environment; report identities differing from config. Recheck after repository or identity changes. Immediately before the concrete commit plan, show exactly one concise line:
 
 ```text
-提交身份：<name> <email>（当前仓库生效配置）
+Commit identity: <name> <email> (effective configuration for the current repository)
 ```
 
 If either value is missing, name the missing setting in that line and do not create the commit until the user decides how to proceed. Never modify Git configuration without an explicit request. Omit this identity line when only generating, rewriting, or checking a commit message.

@@ -1,32 +1,32 @@
 ---
 name: document-writing
-description: 生成、编写或修改面向读者的文档时，防止对话上下文、任务理解和协作过程污染正文。适用于技术文档、说明、报告、方案和项目文档；仅讨论问题而不产出文档时不使用。
+description: Write or edit reader-facing documents without leaking conversational context, task interpretation, or collaboration history into the body. Use for technical documentation, instructions, reports, proposals, and project documents; not for discussions that produce no document.
 ---
 
 # Document Writing
 
-使文档成为可独立阅读的交付物。对话提供需求和证据，但不自动成为正文素材。本 skill 约束内容边界；文件格式、排版和工具操作沿用对应能力。
+Produce documents that stand on their own. Conversation supplies requirements and evidence, but does not automatically belong in the document. This skill governs content boundaries; use the relevant capabilities for file formats, layout, and tool operations.
 
-## 内容边界
+## Content Boundaries
 
-- 将读者需要的事实、要求、结论、依据和操作说明写入文档；将本次任务的理解过程、写作计划、审批经过、进度播报和交付说明留在对话中。不得把内部推演或自我检查过程写成正文。
-- 将用户的纠正和补充落实为最终内容，不叙述“你刚才指出”“根据我们的讨论”“本次修改”“我理解你的意思是”。只有文档自身需要表达版本差异、变更历史或来源时，才以相应体裁记录，并使用可独立识别的版本、日期或来源。
-- 不因对话中讨论过某个误解、否决过某种方案，就在正文中加入反驳、辩解或反复强调。只有这些比较、限制或排除项会影响读者决策、使用或范围理解时才保留，并说明具体依据或边界。
-- 保留文档所需的论证、取舍、风险、适用条件和不确定性。清除协作叙事不等于删除理由，也不能将助手推测、用户设想或未验证的结论改写为已确认事实；必要时标明假设、建议、待验证项或证据来源。
-- 让指代和信息来源在文档内成立：将“上面的方案”“之前提到的限制”等对话指代改成明确对象；补足独立阅读必需的背景，但不复制整段对话。缺失事实不得靠编造补齐。
+- Include the facts, requirements, conclusions, evidence, and operating instructions readers need. Keep task interpretation, writing plans, approval history, progress updates, and delivery notes in the conversation. Do not put internal reasoning or self-checking processes in the body.
+- Apply user corrections and additions to the final content without narrating them through phrases such as “you just pointed out”, “based on our discussion”, “in this revision”, or “I understand you mean”. Record version differences, change history, or provenance only when the document itself needs them, using the appropriate genre and independently identifiable versions, dates, or sources.
+- Do not add rebuttals, defenses, or repeated emphasis merely because a misunderstanding was discussed or an option was rejected in the conversation. Retain comparisons, limitations, and exclusions only when they affect reader decisions, use, or understanding of scope, and state their specific basis or boundaries.
+- Preserve the reasoning, tradeoffs, risks, applicability conditions, and uncertainty the document needs. Removing collaboration narrative does not mean deleting reasons or presenting assistant speculation, user ideas, or unverified conclusions as established facts. Label assumptions, recommendations, validation needs, or evidence sources where necessary.
+- Make references and sources understandable within the document. Replace conversational references such as “the proposal above” or “the limitations mentioned earlier” with explicit subjects. Supply the background needed for independent reading without copying the conversation. Never invent missing facts.
 
-## 修改与交付
+## Editing and Delivery
 
-修改现有文档时，按请求更新相关内容，并清除受影响段落中的协作痕迹；不借此重写无关章节或改变文档体裁。用户只要正文时，直接交付正文；需要说明改动、验证或遗留问题时，放在正文之外，避免一并写入目标文件。
+When editing an existing document, update the requested content and remove collaboration traces from affected passages. Do not use this as a reason to rewrite unrelated sections or change the document's genre. When the user asks only for the body, deliver it directly. Put any necessary explanation of changes, verification, or unresolved issues outside the body and keep it out of the target file.
 
-交付前，从未参与对话的目标读者视角检查：每段是在说明文档主题，还是在解释助手如何理解、起草或修改它？删除后一类内容，或将其中有用的信息改写为有依据、可独立理解的文档表述。不要向文档附加这项检查的过程或结果。
+Before delivery, review from the perspective of a target reader who did not participate in the conversation. Does each passage explain the document's subject, or explain how the assistant interpreted, drafted, or revised it? Remove the latter, or rewrite useful information as supported statements that stand on their own. Do not append this review process or its results to the document.
 
-## 体裁例外
+## Genre Exceptions
 
-用户明确要求的会议纪要、对话整理、复盘、变更日志和决策记录可以包含相应的过程与历史。仅保留该体裁和请求所需的可观察事件、公开理由及结果，不额外插入助手自我解释。第一人称、第二人称或某个词语本身不构成污染，判断其是否服务于文档用途。
+Explicitly requested meeting minutes, conversation summaries, retrospectives, changelogs, and decision records may include the relevant process and history. Retain only the observable events, stated reasons, and outcomes needed for that genre and request, without adding assistant self-explanation. First-person or second-person language, or any particular word, is not inherently contamination; judge whether it serves the document's purpose.
 
-## 边界示例
+## Boundary Examples
 
-- “根据你刚才的纠正，这里不再使用 Redis” → 按最终方案说明实际存储方式；若是决策记录，再记录舍弃 Redis 的具体理由。
-- “为避免你误以为支持实时处理，需要强调本方案不是实时系统” → 证据支持时写“系统采用离线批处理”；只有读者需要了解时再说明时效限制。
-- “我检查后确认方案可以降低延迟” → 有测量时给出条件与结果；只有推测时写成预期收益及验证需求，不将检查行为当作效果证据。
+- “Following your correction, Redis is no longer used here” → Describe the actual storage approach in the final design. In a decision record, also state the specific reasons for rejecting Redis.
+- “To prevent you from assuming real-time processing is supported, we need to stress that this is not a real-time system” → Write “The system uses offline batch processing” when supported by evidence. Explain latency limits only when readers need them.
+- “After checking, I confirmed that the proposal reduces latency” → Provide measurement conditions and results when available. If the benefit is speculative, describe the expected gain and validation needed; the act of checking is not evidence of effectiveness.

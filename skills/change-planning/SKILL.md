@@ -45,7 +45,7 @@ If an approved item cannot be completed within its authorized scope, stop writin
 
 ## Explicit Bypass
 
-The user may explicitly waive the visible plan or confirmation step with instructions such as “直接改”, “不用 plan”, “不用确认”, or an equally clear statement. In that case, still inspect enough context to understand the target, infer the narrowest reasonable write scope from the request, and execute without pausing for plan approval.
+The user may explicitly waive the visible plan or confirmation step with instructions such as “edit directly”, “no plan needed”, “no confirmation needed”, or an equally clear statement in any language. In that case, still inspect enough context to understand the target, infer the narrowest reasonable write scope from the request, and execute without pausing for plan approval.
 
 Do not infer a bypass from urgency or a generic request such as “fix this”. A bypass does not override platform safeguards, tool-required confirmations, or higher-priority safety requirements.
 
