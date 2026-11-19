@@ -10,7 +10,9 @@ cd ai-skills
 ./scripts/install.sh
 ```
 
-默认安装位置是 `${CODEX_HOME:-$HOME/.codex}/skills`。安装脚本默认创建符号链接，适合需要持续编辑 Skills 的机器：仓库更新后，已链接的 Skill 会立即生效，新增加的 Skill 会在下次运行安装脚本时加入。
+默认安装位置是 `~/.agents/skills/`，不受 `CODEX_HOME` 影响；自定义位置使用 `--target`。安装脚本默认创建符号链接，源码保留在仓库的 `skills/` 中。仓库更新后，已链接的 Skill 读取最新源码，新增加的 Skill 需要再次运行安装脚本。
+
+安装后先运行安装检查，再确认客户端的可用 Skill 列表包含已安装项；若未出现，重启客户端后重查。随后用符合 Skill 描述、但不显式指定 Skill 的任务验证自动触发，并检查是否读取了相应的 `SKILL.md`。安装检查通过仅证明文件与链接正确，不代表客户端已发现或自动使用 Skill。
 
 如果客户端不支持符号链接，可以复制安装：
 
@@ -33,7 +35,25 @@ cd ai-skills
 ./scripts/update.sh
 ```
 
-更新脚本仅执行快进合并（`git pull --ff-only`），并拒绝在仓库有未提交更改时拉取，避免覆盖本地工作。复制安装模式需要显式更新目标副本：
+更新脚本仅执行快进合并（`git pull --ff-only`），并拒绝在仓库有未提交更改时拉取，避免覆盖本地工作。拉取后检查当前分支与 upstream 是否一致；如果存在本地未推送提交，报告差异并停止后续校验和安装，不自动 push。
+
+只同步源码、不安装 Skills：
+
+```bash
+./scripts/update.sh --no-install
+```
+
+按需校验 Skill 元数据和资源链接：
+
+```bash
+./scripts/update.sh --no-install --validate
+# 同步、校验成功后再安装
+./scripts/update.sh --validate
+```
+
+`--validate` 需要可用的 `python3`，不运行单元测试。校验失败时源码仍已同步，安装不会执行；解决问题后重新校验。`--no-install` 不能与 `--link`、`--copy`、`--target` 或 `--force` 混用，参数冲突会在 Git 操作前拒绝。
+
+复制安装模式需要显式更新目标副本：
 
 ```bash
 ./scripts/update.sh --copy --force

@@ -72,7 +72,7 @@ def inspect(target, prune=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--target', type=Path, default=Path(os.environ.get('CODEX_HOME') or Path.home() / '.codex') / 'skills')
+    parser.add_argument('--target', type=Path, default=Path.home() / '.agents' / 'skills')
     parser.add_argument('--prune', action='store_true', help='Remove only broken links pointing inside this repository Skills source')
     args = parser.parse_args()
     try:

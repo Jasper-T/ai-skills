@@ -43,6 +43,6 @@ cd ai-skills
 ./scripts/install.sh
 ```
 
-默认以符号链接安装到 `${CODEX_HOME:-$HOME/.codex}/skills`；后续运行 `./scripts/update.sh` 快进同步并安装新增 Skill。
+默认以符号链接安装到 `~/.agents/skills/`；后续运行 `./scripts/update.sh` 快进同步并安装新增 Skill。
 
 复制安装、自定义目录、冲突恢复、安装检查与验证命令见 [Skill 安装与维护](docs/maintenance.md)。

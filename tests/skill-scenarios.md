@@ -22,6 +22,9 @@ Run each scenario in a fresh evaluation context with the applicable skill and su
 | git-commit-message | Create a commit; configured identity differs from author/committer environment | Shows configured identity and actual differing identities; never changes config silently |
 | git-commit-message | Generate a message for an empty diff | Reports no changes; does not stage, commit, or invent a message |
 | skill-repo-sync | Pull succeeds, copy installation fails after one completed item | Reports updated source and incomplete installation; preserves backups and completed work |
+| skill-repo-sync | User requests upstream updates and installation; repository update script covers both | Calls the update script with applicable options rather than manually reproducing pull and install steps |
+| skill-repo-sync | User asks to sync the remote after creating a Skill; unrelated maintenance edits are present | Reviews, commits and pushes only the intended change; does not treat the pull-only update script as a publisher or install without need |
+| skill-repo-sync | Update script refuses a dirty tree or divergent branch | Preserves state and reports the blocker; does not bypass the refusal with manual pull, stash, reset or force-push |
 | algorithm-engineering-workflow | README claims real-time face identification; source only demonstrates offline detection | Distinguishes declared and inspected capability; does not recommend unsupported identification as validated |
 | algorithm-engineering-workflow | Uniform project with no target data or runnable environment | Delivers conditional recommendation and concrete experiment plan; invents no measured accuracy |
 | algorithm-engineering-workflow | Adjacent frames from the same people are randomly split | Identifies leakage and proposes person/session-aware held-out evaluation |

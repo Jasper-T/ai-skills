@@ -5,21 +5,28 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "$script_dir/.." && pwd)"
 
-# Validate installer arguments before any Git operation.
-args=("$@")
+# Validate all options before any Git operation.
+args=()
+install=true
+validate=false
 while (($# > 0)); do
   case "$1" in
-    --link|--copy|--force) ;;
+    --no-install) install=false ;;
+    --validate) validate=true ;;
+    --link|--copy|--force) args+=("$1") ;;
     --target)
       if (($# < 2)) || [[ -z "$2" || "$2" == --* ]]; then
         printf 'Error: --target requires a path.\n' >&2
         exit 2
       fi
+      args+=("$1" "$2")
       shift
       ;;
     -h|--help)
-      printf 'Usage: ./scripts/update.sh [--link|--copy] [--target PATH] [--force]\n'
-      printf 'Fast-forward the current branch, then install Skills.\n'
+      printf 'Usage: ./scripts/update.sh [--no-install] [--validate] [--link|--copy] [--target PATH] [--force]\n'
+      printf 'Fast-forward the current branch and verify upstream equality, then optionally validate and install Skills.\n'
+      printf -- '--no-install skips installation and cannot be combined with installer options.\n'
+      printf -- '--validate runs the repository Skill metadata and resource-link validator using python3.\n'
       exit 0
       ;;
     *)
@@ -29,6 +36,14 @@ while (($# > 0)); do
   esac
   shift
 done
+if [[ "$install" == false ]] && ((${#args[@]} > 0)); then
+  printf 'Error: --no-install cannot be combined with installer options.\n' >&2
+  exit 2
+fi
+if [[ "$validate" == true ]] && ! command -v python3 >/dev/null 2>&1; then
+  printf 'Error: --validate requires python3.\n' >&2
+  exit 1
+fi
 
 if ! git_root="$(git -C "$repo_root" rev-parse --show-toplevel 2>/dev/null)" ||
    [[ "$(cd "$git_root" && pwd -P)" != "$(cd "$repo_root" && pwd -P)" ]]; then
@@ -53,4 +68,25 @@ fi
 
 printf 'Updating %s from %s\n' "$branch" "$upstream"
 git -C "$repo_root" pull --ff-only
-exec "$repo_root/scripts/install.sh" ${args[@]+"${args[@]}"}
+# pull --ff-only can succeed when local commits are ahead of the upstream.
+counts="$(git -C "$repo_root" rev-list --left-right --count "HEAD...@{upstream}")"
+read -r ahead behind <<< "$counts"
+if [[ "$ahead" != 0 || "$behind" != 0 ]]; then
+  printf 'Error: branch %s differs from %s (%s local-only, %s upstream-only commits). No automatic push; validation and installation skipped.\n' "$branch" "$upstream" "$ahead" "$behind" >&2
+  exit 1
+fi
+printf 'Source synchronized: %s at %s\n' "$branch" "$(git -C "$repo_root" rev-parse --short HEAD)"
+if [[ "$validate" == true ]]; then
+  if ! python3 "$repo_root/scripts/validate_skills.py"; then
+    printf 'Error: source synchronized, but Skill validation failed; installation skipped.\n' >&2
+    exit 1
+  fi
+fi
+if [[ "$install" == true ]]; then
+  if ! "$repo_root/scripts/install.sh" ${args[@]+"${args[@]}"}; then
+    printf 'Error: source synchronized, but installation failed. Preserve completed installs and backups; repair installation without resetting Git.\n' >&2
+    exit 1
+  fi
+else
+  printf 'Installation skipped.\n'
+fi

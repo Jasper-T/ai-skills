@@ -77,10 +77,17 @@ class Installation(unittest.TestCase):
         self.assertTrue(stale.is_symlink())
 
     def test_cli_default_and_errors(self):
-        env = dict(os.environ, CODEX_HOME=str(self.base / 'client'))
+        env = dict(os.environ, HOME=str(self.base / 'home'), CODEX_HOME=str(self.base / 'client'))
         result = subprocess.run([sys.executable, '-B', str(SCRIPT)], env=env, capture_output=True, text=True)
         self.assertEqual(result.returncode, 1)
         self.assertIn('MISSING:', result.stdout)
+        target = self.base / 'home/.agents/skills'
+        target.mkdir(parents=True)
+        for skill in (ROOT / 'skills').iterdir():
+            if (skill / 'SKILL.md').is_file():
+                (target / skill.name).symlink_to(skill)
+        result = subprocess.run([sys.executable, '-B', str(SCRIPT)], env=env, capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertFalse((self.base / 'client').exists())
         result = subprocess.run([sys.executable, '-B', str(SCRIPT), '--target'], capture_output=True)
         self.assertEqual(result.returncode, 2)

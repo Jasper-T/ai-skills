@@ -5,7 +5,7 @@ set -euo pipefail
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd "$script_dir/.." && pwd)"
 source_root="$repo_root/skills"
-target_root="${CODEX_HOME:-$HOME/.codex}/skills"
+target_root="$HOME/.agents/skills"
 install_mode="link"
 force=0
 
@@ -15,7 +15,7 @@ usage() {
     "" \
     "  --link         Create symbolic links (default)." \
     "  --copy         Copy Skill directories." \
-    "  --target PATH  Install into PATH instead of the Codex Skills directory." \
+    "  --target PATH  Install into PATH instead of ~/.agents/skills." \
     "  --force        Back up and replace an existing destination."
 }
 

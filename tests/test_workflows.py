@@ -24,6 +24,7 @@ class Workflows(unittest.TestCase):
         self.env.update(GIT_CONFIG_NOSYSTEM='1', GIT_CONFIG_GLOBAL=os.devnull,
                         GIT_AUTHOR_NAME='Fixture', GIT_AUTHOR_EMAIL='fixture@example.invalid',
                         GIT_COMMITTER_NAME='Fixture', GIT_COMMITTER_EMAIL='fixture@example.invalid',
+                        HOME=str(self.base / 'home'),
                         CODEX_HOME=str(self.base / 'client'), GIT_TERMINAL_PROMPT='0')
         # Ensure the install subprocess launched by update uses the selected Bash.
         self.bin = self.base / 'bin'
@@ -43,6 +44,16 @@ class Workflows(unittest.TestCase):
 
     def git(self, *args, cwd=None):
         return self.run_cmd('git', *args, cwd=cwd)
+
+    def test_default_install_discovery_and_explicit_target(self):
+        self.run_cmd(BASH, 'scripts/install.sh')
+        target = self.base / 'home/.agents/skills'
+        for skill in (self.repo / 'skills').iterdir():
+            if (skill / 'SKILL.md').is_file():
+                self.assertEqual((target / skill.name).resolve(), skill.resolve())
+        self.assertFalse((self.base / 'client').exists())
+        self.install(self.base / 'custom skills')
+        self.assertTrue((self.base / 'custom skills/document-writing/SKILL.md').is_file())
 
     def test_install_preflight_and_paths(self):
         target = self.base / 'client skills'
@@ -78,7 +89,8 @@ class Workflows(unittest.TestCase):
         fake.write_text('#!/bin/sh\ntouch "' + str(marker) + '"\nexit 99\n')
         fake.chmod(0o755)
         self.run_cmd(BASH, 'scripts/update.sh', '--help')
-        for args in [('--unknown',), ('--target',), ('--target', ''), ('--target', '--force')]:
+        for args in [('--unknown',), ('--target',), ('--target', ''), ('--target', '--force'),
+                     ('--no-install', '--copy'), ('--target', 'path', '--no-install')]:
             self.run_cmd(BASH, 'scripts/update.sh', *args, ok=False)
         self.assertFalse(marker.exists())
 
@@ -91,7 +103,7 @@ class Workflows(unittest.TestCase):
         self.git('remote', 'add', 'origin', str(remote))
         self.git('push', '-u', 'origin', 'main')
         self.run_cmd(BASH, 'scripts/update.sh')
-        self.assertTrue((self.base / 'client/skills/change-planning/SKILL.md').is_file())
+        self.assertTrue((self.base / 'home/.agents/skills/change-planning/SKILL.md').is_file())
         dirty = self.repo / 'dirty'
         dirty.write_text('local')
         self.assertIn('uncommitted', self.run_cmd(BASH, 'scripts/update.sh', ok=False))
@@ -124,6 +136,50 @@ class Workflows(unittest.TestCase):
         self.assertEqual(self.git('rev-parse', 'HEAD'), head)
         self.assertFalse((self.base / 'absent').exists())
         self.assertEqual(self.git('status', '--porcelain'), '')
+
+    def test_update_source_only_validation_and_ahead(self):
+        self.git('init', '-b', 'main')
+        self.git('add', '.')
+        self.git('commit', '-m', 'fixture')
+        remote = self.base / 'remote.git'
+        self.git('init', '--bare', str(remote))
+        self.git('remote', 'add', 'origin', str(remote))
+        self.git('push', '-u', 'origin', 'main')
+        peer = self.base / 'peer'
+        self.git('clone', '-b', 'main', str(remote), str(peer))
+        (peer / 'remote-change').write_text('remote')
+        self.git('add', '.', cwd=peer)
+        self.git('commit', '-m', 'remote change', cwd=peer)
+        self.git('push', cwd=peer)
+        output = self.run_cmd(BASH, 'scripts/update.sh', '--no-install', '--validate')
+        self.assertIn('Source synchronized:', output)
+        self.assertIn('Skill metadata and resource links valid.', output)
+        self.assertTrue((self.repo / 'remote-change').exists())
+        self.assertFalse((self.base / 'home/.agents/skills').exists())
+        self.assertFalse((self.base / 'client').exists())
+        # A failed validation after a successful pull must skip installation.
+        with (peer / 'skills/change-planning/SKILL.md').open('a') as out:
+            out.write('\n[missing](absent.md)\n')
+        self.git('add', '.', cwd=peer)
+        self.git('commit', '-m', 'invalid skill', cwd=peer)
+        self.git('push', cwd=peer)
+        peer_head = self.git('rev-parse', 'HEAD', cwd=peer)
+        output = self.run_cmd(BASH, 'scripts/update.sh', '--validate', ok=False)
+        self.assertIn('source synchronized, but Skill validation failed', output)
+        self.assertEqual(self.git('rev-parse', 'HEAD'), peer_head)
+        self.assertFalse((self.base / 'home/.agents/skills').exists())
+        self.assertFalse((self.base / 'client').exists())
+        # Being ahead is not successful synchronization and must not publish.
+        (self.repo / 'local-change').write_text('local')
+        self.git('add', '.')
+        self.git('commit', '-m', 'local change')
+        local_head = self.git('rev-parse', 'HEAD')
+        output = self.run_cmd(BASH, 'scripts/update.sh', ok=False)
+        self.assertIn('1 local-only, 0 upstream-only', output)
+        self.assertEqual(self.git('rev-parse', 'HEAD'), local_head)
+        self.assertEqual(self.git('rev-parse', 'main', cwd=remote), peer_head)
+        self.assertFalse((self.base / 'home/.agents/skills').exists())
+        self.assertFalse((self.base / 'client').exists())
 
     def test_metadata_detects_broken_references(self):
         self.assertEqual(validator.validate(self.repo), [])

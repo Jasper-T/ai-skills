@@ -20,6 +20,24 @@ Determine whether the user needs to:
 
 Inspect the repository, current branch, remote, working-tree state, and target Skill directory before changing anything. Preserve the user's repository host, visibility, install location, and requested workflow when specified.
 
+## Prefer repository scripts
+
+For operations covered by repository scripts, use those scripts instead of reproducing their checks and mutations with ad hoc commands. Inspect the available script's help or implementation to confirm supported options; do not assume another checkout has the same version.
+
+| Requested operation | Preferred entrypoint |
+| --- | --- |
+| Pull upstream updates and install Skills | `./scripts/update.sh` |
+| Pull upstream updates without installation | `./scripts/update.sh --no-install` |
+| Install or refresh Skills without pulling | `./scripts/install.sh` |
+| Inspect installation state | `python scripts/check_installation.py` with the applicable Python interpreter |
+| Validate Skill metadata and resource links | `python scripts/validate_skills.py` with the applicable Python interpreter |
+
+Pass the intended installation mode and target explicitly when they differ from defaults. Use optional update validation only when requested or relevant; it does not replace behavioral verification.
+
+“Sync the remote” after local edits normally means committing and pushing the intended changes. The update script only pulls; it neither commits nor pushes. Use scoped Git commands for publishing, initialization, cloning, and operations the scripts do not cover. Do not run an installer merely because the user requested publication.
+
+Use direct commands as a fallback only when the script is absent or demonstrably does not support the authorized operation, and preserve the same safety boundaries. A script's dirty-tree, divergence, conflict, or permission failure is not a reason to bypass its protection.
+
 ## Initialize a repository
 
 For a new personal repository, use this minimal structure unless the user needs more:
@@ -54,14 +72,9 @@ After installation, verify that each destination exists and that linked paths re
 
 ## Sync and update
 
-Prefer the repository's `scripts/update.sh` when present. Before pulling:
+Use the update entrypoint above for pulling. Let the script perform its preflight, fast-forward update, and installation checks rather than duplicating that workflow. If it fails, identify the completed phase from its output; a nonzero exit does not mean no changes occurred. If source synchronization succeeded but validation or installation failed, repair that phase without resetting Git or unnecessarily pulling again.
 
-1. Check for uncommitted and untracked changes.
-2. Check the active branch and configured upstream.
-3. Pull with fast-forward-only behavior.
-4. Re-run installation so newly added Skills become available. If installation then fails, report updated source but incomplete installation; fix installation without resetting Git.
-
-If the working tree is dirty, branches have diverged, or a merge conflict appears, stop and preserve the current state. Explain the choices; do not automatically stash, reset, clean, rewrite history, or force-push.
+Before pulling, a dirty working tree, divergence, or conflict requires preserving the current state and resolving the specific blocker; do not automatically stash, reset, clean, rewrite history, or force-push. An explicitly requested publication may commit the intended local changes while leaving unrelated edits untouched; it does not authorize committing every dirty file.
 
 ## Check installation status
 
