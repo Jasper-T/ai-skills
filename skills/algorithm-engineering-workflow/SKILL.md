@@ -13,7 +13,7 @@ Turn algorithm requirements into decisions supported by evidence and a developme
 - Standard: new algorithm requirement; cover research, feasibility, architecture, phases and evaluation.
 - Deep: requested source audit or high-cost technical uncertainty; trace critical paths and reproduce representative behavior when available tools, data and authorization permit it.
 
-Honor explicit depth; otherwise default to Standard, use Quick for a bounded comparison and Deep for a requested source audit or critical technical uncertainty. Deep increases evidence depth, not execution authority. Record the inputs, expected outputs, deployment constraints, latency/throughput budget, data availability and failure costs. Ask only about missing facts that materially change the recommendation; mark other assumptions and proceed. Separate achievable first-phase requirements from later capabilities.
+Honor explicit depth; otherwise default to Standard, use Quick for a bounded comparison and Deep for a requested source audit or critical technical uncertainty. Deep increases evidence depth, not execution authority. Record the inputs, expected outputs, deployment constraints, latency/throughput budget, data availability and failure costs. Separate achievable first-phase requirements from later capabilities.
 
 ## Research before choosing
 
