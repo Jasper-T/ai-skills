@@ -12,6 +12,7 @@
 | --- | --- |
 | [agents/](agents/) | 面向完整目标的工作流编排，包含 [coding-agent](agents/coding-agent/AGENT.md) 与 [algorithm-engineering-agent](agents/algorithm-engineering-agent/AGENT.md) |
 | [skills/](skills/) | 独立、可复用的能力或工作流 |
+| [agent-collaboration-protocol/](agent-collaboration-protocol/README.md) | 实验性 Agent 协作协议，包含启用方式和行为评估场景 |
 | [docs/](docs/) | 设计或维护说明，包含 [Skill 安装与维护](docs/maintenance.md) 与 [算法工程工作流](docs/algorithm-engineering/README.md) |
 | [AGENTS.md](AGENTS.md) | 维护本仓库时适用的 Skill 设计执行规则 |
 | [scripts/](scripts/) 与 [tests/](tests/) | 已有的 Skill 安装、同步、检查工具及验证用例 |

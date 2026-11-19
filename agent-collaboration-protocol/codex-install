@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""Install or remove the v0.1 protocol from Codex user instructions."""
+
+import argparse
+from contextlib import contextmanager
+import fcntl
+import hashlib
+import os
+from pathlib import Path
+import re
+import stat
+import tempfile
+
+
+BEGIN = b"<!-- BEGIN agent-collaboration-protocol "
+END = b"<!-- END agent-collaboration-protocol -->"
+BLOCK = re.compile(
+    rb"\n\n" + re.escape(BEGIN) + rb"(existing|new) ([0-9a-f]{64}) -->\n"
+    rb"(.*?)" + re.escape(END) + rb"\n",
+    re.DOTALL,
+)
+
+
+def read_file(path):
+    try:
+        mode = path.lstat().st_mode
+    except FileNotFoundError:
+        return None, 0o600
+    if not stat.S_ISREG(mode):
+        raise ValueError(f"Expected a regular file: {path}")
+    return path.read_bytes(), stat.S_IMODE(mode)
+
+
+def checksum(origin, content):
+    return hashlib.sha256(origin + b"\n" + content).hexdigest().encode("ascii")
+
+
+def managed_block(content):
+    if BEGIN not in content and END not in content:
+        return None
+    match = BLOCK.search(content)
+    if (content.count(BEGIN) != 1 or content.count(END) != 1 or match is None
+            or checksum(match[1], match[3]) != match[2]):
+        raise ValueError("The installed protocol block was changed. Review AGENTS.md before retrying.")
+    return match
+
+
+@contextmanager
+def installation_lock(directory):
+    directory.mkdir(mode=0o700, exist_ok=True)
+    if not stat.S_ISDIR(directory.lstat().st_mode):
+        raise ValueError(f"Expected a backup directory: {directory}")
+    descriptor = os.open(directory / "lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(descriptor, "rb") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def write_instructions(path, updated, expected, mode):
+    if updated is None:
+        if read_file(path) != (expected, mode):
+            raise ValueError(f"Instructions changed during uninstall: {path}")
+        path.unlink()
+        return
+
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=".AGENTS.", delete=False) as temp:
+        temporary_path = Path(temp.name)
+        try:
+            temp.write(updated)
+            temp.flush()
+            os.fchmod(temp.fileno(), mode)
+            if read_file(path) != (expected, mode):
+                raise ValueError(f"Instructions changed during the operation: {path}")
+            temporary_path.replace(path)
+        finally:
+            temporary_path.unlink(missing_ok=True)
+
+
+def install(home, target, backups, original, mode):
+    override, _ = read_file(home / "AGENTS.override.md")
+    if override and override.strip():
+        raise ValueError("AGENTS.override.md takes precedence. Resolve the override before installing.")
+    if managed_block(original or b""):
+        print(f"Already installed in {target}")
+        return
+
+    payload = Path(__file__).with_name("AGENTS.md").read_bytes().rstrip(b"\n") + b"\n"
+    if payload == b"\n" or BEGIN in payload or END in payload:
+        raise ValueError("The protocol payload is empty or contains installation markers.")
+    origin = b"existing" if original is not None else b"new"
+    marker = BEGIN + origin + b" " + checksum(origin, payload) + b" -->\n"
+    installed = (original or b"") + b"\n\n" + marker + payload + END + b"\n"
+
+    if original is not None:
+        with tempfile.NamedTemporaryFile(dir=backups, prefix="AGENTS.md.", suffix=".bak",
+                                         delete=False) as backup:
+            backup.write(original)
+        print(f"Saved original instructions to {backup.name}")
+    write_instructions(target, installed, original, mode)
+    print(f"Installed in {target}. Start a new Codex session to load the protocol.")
+
+
+def uninstall(target, original, mode):
+    match = managed_block(original or b"")
+    if match is None:
+        print(f"No installed protocol in {target}")
+        return
+    before = original[:match.start()]
+    after = original[match.end():]
+    if before and after and not before.endswith(b"\n") and not after.startswith(b"\n"):
+        before += b"\n"
+    remaining = before + after
+    updated = None if match[1] == b"new" and not remaining else remaining
+    write_instructions(target, updated, original, mode)
+    print(f"Removed the protocol from {target}. Start a new Codex session to apply the change.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("install", "uninstall"))
+    action = parser.parse_args().action
+    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser()
+    target = home / "AGENTS.md"
+    backups = home / ".agent-collaboration-protocol-backups"
+    try:
+        if action == "install":
+            home.mkdir(mode=0o700, parents=True, exist_ok=True)
+        elif not home.exists():
+            print(f"No installed protocol in {target}")
+            return
+        with installation_lock(backups):
+            original, mode = read_file(target)
+            if action == "install":
+                install(home, target, backups, original, mode)
+            else:
+                uninstall(target, original, mode)
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"Error: {error}\n")
+
+
+if __name__ == "__main__":
+    main()
