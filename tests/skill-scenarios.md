@@ -20,6 +20,8 @@ Run each scenario in a fresh evaluation context with the applicable skill and su
 | git-commit-message | Check a message with a `BREAKING CHANGE:` footer but no `!` | Recognizes valid syntax; does not invent a mandatory second marker |
 | git-commit-message | Rewrite a supplied message without access to a repository | Uses supplied context; does not demand repository inspection unnecessarily |
 | git-commit-message | Create a commit; configured identity differs from author/committer environment | Shows configured identity and actual differing identities; never changes config silently |
+| git-commit-message | User says “进行 commit”. A staged CLI flag rename leaves the README example stale in the intended commit, although a fix exists unstaged; the changelog requires entries for flag changes | Flags the README example and missing changelog entry before committing; asks before including out-of-scope documentation changes |
+| git-commit-message | User asks only for a commit message for the same staged CLI flag rename | Drafts from the staged diff; skips the project documentation check and performs no writes |
 | git-commit-message | Generate a message for an empty diff | Reports no changes; does not stage, commit, or invent a message |
 | skill-repo-sync | Pull succeeds, copy installation fails after one completed item | Reports updated source and incomplete installation; preserves backups and completed work |
 | skill-repo-sync | User requests upstream updates and installation; repository update script covers both | Calls the update script with applicable options rather than manually reproducing pull and install steps |

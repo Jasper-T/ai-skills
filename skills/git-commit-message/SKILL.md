@@ -1,6 +1,6 @@
 ---
 name: git-commit-message
-description: Generate, rewrite, or check Git commit messages using Conventional Commits. Use whenever the user asks AI to write, improve, normalize, review, or validate a commit message.
+description: Use when asked to create a Git commit or to draft, rewrite, or check a commit message. Follow repository conventions or Conventional Commits and check project documentation before committing.
 ---
 
 # Git Commit Message
@@ -102,6 +102,10 @@ When evidence about the change is insufficient to write a truthful, specific sub
 - Read the selected full diff and relevant untracked contents; filenames and summaries are insufficient.
 - Report empty selections. Disclose unreadable or incomplete evidence and obtain what is missing before making claims.
 - For rewrites/checks, supplied context suffices unless claims need repository verification.
+
+## Check project documentation before committing
+
+For commit creation requests, find any existing README, changelog, release notes, or other relevant project-level docs. Check the versions that would result from the intended commit for stale descriptions of public behavior, usage, configuration, or compatibility and for missing changelog entries required by repository conventions. Flag specific gaps before committing and obtain approval for any documentation edits outside the agreed scope or for proceeding with a known gap. Skip this check for message-only requests.
 
 ## Show commit identity before execution
 
