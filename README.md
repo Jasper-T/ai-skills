@@ -1,49 +1,68 @@
-# AI Agents
+# AI Skills
 
-![Agent 架构概念总览](docs/assets/agent-architecture.png)
+**English** · [简体中文](README.zh-CN.md)
 
-上图是本仓库的概念总览图。当前仓库主要覆盖 Agent、Skills 及相关配置与规范，不代表已完整实现图中的 Runtime、MCP、A2A 等基础设施。
+This repository contains five installable skills and two agent workflows. Each skill handles one task. The workflows combine skills to carry a project from planning through review. Select a skill below to read its instructions.
 
-这个仓库维护我的 AI Agent、Skill 和相关维护说明，是这些能力的唯一源码仓库。GitHub 仓库地址仍为 `Jasper-T/ai-skills`。
+## Skills
 
-## 结构与职责
-
-| 位置 | 职责 |
+| Skill | When to use it |
 | --- | --- |
-| [agents/](agents/) | 面向完整目标的工作流编排，包含 [coding-agent](agents/coding-agent/AGENT.md) 与 [algorithm-engineering-agent](agents/algorithm-engineering-agent/AGENT.md) |
-| [skills/](skills/) | 独立、可复用的能力或工作流 |
-| [agent-collaboration-protocol/](agent-collaboration-protocol/README.md) | 实验性 Agent 协作协议，包含启用方式和行为评估场景 |
-| [docs/](docs/) | 设计或维护说明，包含 [Skill 安装与维护](docs/maintenance.md) 与 [算法工程工作流](docs/algorithm-engineering/README.md) |
-| [AGENTS.md](AGENTS.md) | 维护本仓库时适用的 Skill 设计执行规则 |
-| [scripts/](scripts/) 与 [tests/](tests/) | 已有的 Skill 安装、同步、检查工具及验证用例 |
+| [change-planning](skills/change-planning/SKILL.md) | Inspect a project without editing it, outline a numbered plan, and confirm the scope before making changes. |
+| [algorithm-engineering-workflow](skills/algorithm-engineering-workflow/SKILL.md) | Compare candidate implementations against your requirements, review their source, and plan development and evaluation. |
+| [document-writing](skills/document-writing/SKILL.md) | Turn working notes into reader-facing documentation while keeping private discussion and editing history out of the text. |
+| [git-commit-message](skills/git-commit-message/SKILL.md) | Check whether related docs need updates and draft a Conventional Commits message from the staged changes. |
+| [skill-repo-sync](skills/skill-repo-sync/SKILL.md) | Maintain a single source of truth for personal skills on GitHub and sync installations across machines. |
 
-Agent 面向完整目标，组织多个能力完成任务；Skill 面向单一、可复用的能力或工作流。使用 Agent 时读取对应的 `AGENT.md`；现有安装脚本只安装 Skills。
+## Quick start
 
-当前 Skills：
-
-- [algorithm-engineering-workflow](skills/algorithm-engineering-workflow/SKILL.md)：算法需求调研、源码审查、架构、阶段规划和评测。
-- [change-planning](skills/change-planning/SKILL.md)：修改前规划和范围确认。
-- [document-writing](skills/document-writing/SKILL.md)：规范文档编写与修改，隔离对话上下文和协作过程。
-- [git-commit-message](skills/git-commit-message/SKILL.md)：生成和检查 Conventional Commits 提交消息，提交前核对项目文档是否同步。
-- [skill-repo-sync](skills/skill-repo-sync/SKILL.md)：维护 Skill 源码、安装及同步。
-
-## Skill 设计原则
-
-1. **只写模型默认不会稳定做到的事**：规则应补足实际行为缺口。
-2. **只保留特有信息**：优先记录非显然约束、明确决策和工作流边界。
-3. **保持最小必要信息量**：删除不会实质改善行为的指令。
-4. **保持职责边界清晰**：每个 Skill 负责一个能清楚描述的能力或工作流。
-5. **只固化值得固化的问题**：针对反复出现的问题、非显然约束或高代价失误增加规则。
-6. **约束必要结果，不干预无关过程**：只有过程本身重要时才规定实现步骤。
-
-## 安装与维护
+Run these commands in Bash to install all skills. The installer creates symbolic links in `~/.agents/skills/`, so keep the cloned repository in place.
 
 ```bash
-git clone git@github.com:Jasper-T/ai-skills.git
+git clone https://github.com/Jasper-T/ai-skills.git
 cd ai-skills
 ./scripts/install.sh
 ```
 
-默认以符号链接安装到 `~/.agents/skills/`；后续运行 `./scripts/update.sh` 快进同步并安装新增 Skill。
+Check that your agent lists the installed skills. If they don't appear, restart the client and check again. Try this prompt in a project with staged changes:
 
-复制安装、自定义目录、冲突恢复、安装检查与验证命令见 [Skill 安装与维护](docs/maintenance.md)。
+> Use `git-commit-message` to draft a commit message for the staged changes. Flag any documentation that needs updating. Leave the files and index untouched and don't commit.
+
+Run `./scripts/update.sh` from a clean working tree on a branch with an upstream. The script pulls fast-forward updates and installs new skills only if the local branch then matches its upstream.
+
+For clients that require copies, use `./scripts/install.sh --copy` during setup and `./scripts/update.sh --copy --force` for updates. The latter backs up and replaces existing destinations.
+
+See the [maintenance guide (Chinese)](docs/maintenance.md) for custom paths, installation checks, and recovery.
+
+## Agent workflows
+
+The installer only installs skills. To combine them into a larger workflow, ask your agent to read the corresponding `AGENT.md` file.
+
+- [Coding Agent](agents/coding-agent/AGENT.md) takes a repository change from scope approval through implementation, verification, and review.
+- [Algorithm Engineering Agent](agents/algorithm-engineering-agent/AGENT.md) turns requirements into a technical decision and a development plan. See the [workflow example](docs/algorithm-engineering/README.md).
+
+## Collaboration and design notes
+
+- The experimental [Agent Collaboration Protocol](agent-collaboration-protocol/README.md) covers how agents clarify intent, challenge assumptions, and track changes to a goal. It has separate setup instructions.
+- The [Python package release workflow (Chinese)](docs/python-package-release/README.md) is a design proposal for publishing packages to PyPI with GitHub Actions.
+
+<details>
+<summary>Agent architecture overview</summary>
+
+![Conceptual overview of the agent architecture](docs/assets/agent-architecture.png)
+
+The diagram shows a broader architecture. This repository provides instructions and tooling for agents and skills. It does not implement the full runtime, MCP, or A2A infrastructure shown.
+
+</details>
+
+## Optional OpenCode setup
+
+[set_api.sh](scripts/set_api.sh) uses `OPENAI_BASE_URL` and `OPENAI_API_KEY` to discover models and update the `internal` provider in OpenCode. Installing or updating skills never runs this script.
+
+**Key storage** Use a trusted HTTPS endpoint. The script writes the key in plain text to your local OpenCode configuration. Backups of earlier configurations may also contain keys. Keep these files out of shared folders and version control.
+
+## Skill design
+
+Give each skill one clear responsibility. Add instructions for recurring mistakes, costly failures, or decisions the model cannot reliably infer. Specify the required outcome and leave the method open unless the steps themselves matter.
+
+See the [authoring guidelines](AGENTS.md), [maintenance scripts](scripts/), and [tests](tests/).
