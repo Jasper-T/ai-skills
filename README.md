@@ -4,6 +4,10 @@
 
 This repository contains five installable skills and two agent workflows. Each skill handles one task. The workflows combine skills to carry a project from planning through review. Select a skill below to read its instructions.
 
+![Conceptual overview of the agent architecture](docs/assets/agent-architecture.png)
+
+The diagram shows a broader architecture. This repository provides instructions and tooling for agents and skills. It does not implement the full runtime, MCP, or A2A infrastructure shown.
+
 ## Skills
 
 | Skill | When to use it |
@@ -45,15 +49,6 @@ The installer only installs skills. To combine them into a larger workflow, ask 
 
 - The experimental [Agent Collaboration Protocol](agent-collaboration-protocol/README.md) covers how agents clarify intent, challenge assumptions, and track changes to a goal. It has separate setup instructions.
 - The [Python package release workflow (Chinese)](docs/python-package-release/README.md) is a design proposal for publishing packages to PyPI with GitHub Actions.
-
-<details>
-<summary>Agent architecture overview</summary>
-
-![Conceptual overview of the agent architecture](docs/assets/agent-architecture.png)
-
-The diagram shows a broader architecture. This repository provides instructions and tooling for agents and skills. It does not implement the full runtime, MCP, or A2A infrastructure shown.
-
-</details>
 
 ## Optional OpenCode setup
 

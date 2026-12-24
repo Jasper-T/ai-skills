@@ -4,6 +4,10 @@
 
 本仓库收录了 5 个可安装的 Skill 和 2 个 Agent 工作流。每个 Skill 负责一项具体任务，Agent 则将多项技能串联起来。点击下方名称即可查看完整指令。
 
+![Agent 架构概念图](docs/assets/agent-architecture.png)
+
+这张图展示了更完整的架构设想。本仓库提供 Agent 和 Skill 的指令及配套工具，图中的 Runtime、MCP、A2A 等基础设施尚未完整实现。
+
 ## 技能目录
 
 | Skill | 适用场景 |
@@ -45,15 +49,6 @@ cd ai-skills
 
 - 实验性的 [Agent 协作协议](agent-collaboration-protocol/README.md) 约定了如何澄清意图、质疑假设和跟踪目标变化，启用方式见协议说明。
 - [Python 包发布工作流](docs/python-package-release/README.md) 介绍 GitHub Actions 与 PyPI 的发布方案，目前处于设计阶段。
-
-<details>
-<summary>Agent 架构概览</summary>
-
-![Agent 架构概念图](docs/assets/agent-architecture.png)
-
-这张图展示了更完整的架构设想。本仓库提供 Agent 和 Skill 的指令及配套工具，图中的 Runtime、MCP、A2A 等基础设施尚未完整实现。
-
-</details>
 
 ## 可选的 OpenCode 配置工具
 
